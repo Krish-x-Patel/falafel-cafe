@@ -3,6 +3,9 @@
 import html, json
 
 UBER = "https://www.ubereats.com/store/falafel-cafe/6rSSxgKmRUSZqV8LlfEhPQ"
+# Uber Eats "% liked it" badges stay in the data but are hidden on the site:
+# they are the delivery app\'s numbers, not the restaurant\'s. Set True to show them.
+SHOW_LIKED = False
 MAPS = "https://www.google.com/maps/dir/?api=1&destination=950+Cobb+Pkwy+SE+Ste+100+Marietta+GA+30060"
 EMBED = "https://www.google.com/maps?q=950+Cobb+Pkwy+SE+Ste+100,+Marietta,+GA+30060&output=embed"
 TEL = "tel:+17704298999"
@@ -63,7 +66,7 @@ MENU = [
  ]),
 ]
 # Most popular: Uber Eats "most liked" order, then top-rated favorites
-POPULAR = [("Kabob-e-koubideh", "#1 most liked"), ("Falafel wrap", "#2 most liked"), ("Chicken sultani", "#3 most liked"),
+POPULAR = [("Kabob-e-koubideh", "Customer favorite"), ("Falafel wrap", "Customer favorite"), ("Chicken sultani", "Customer favorite"),
            ("Hummus", ""), ("Ghormeh sabzi", ""), ("Falafel platter", "")]
 
 ITEMS = {i[0]: i for g in MENU for i in g[2]}
@@ -74,7 +77,7 @@ def popular_html():
     for name, badge in POPULAR:
         n, fa, price, desc, img, liked = ITEMS[name]
         b = f'<span class="badge">{e(badge)}</span>' if badge else ''
-        lk = f'<span class="liked">{e(liked.replace("(", "· ").replace(")", " ratings"))}</span>' if liked else ''
+        lk = f'<span class="liked">{e(liked.replace("(", "· ").replace(")", " ratings"))}</span>' if liked and SHOW_LIKED else ''
         out.append(f'''        <a class="pop" href="#item-{slug(n)}">
           <span class="pop-img">{b}<img src="images/{img}.jpg" alt="{e(n)}" width="550" height="440" loading="lazy"></span>
           <span class="pop-row"><span class="pop-name">{e(n)}</span><span class="pop-price">${price}</span></span>
@@ -100,7 +103,7 @@ def menu_html():
                 th = f'<img class="thumb" src="images/{img}.jpg" alt="" width="56" height="56" loading="lazy">' if img else ''
                 fa_html = f' <span class="fa" lang="fa">{e(fa)}</span>' if fa else ''
                 d = f'<span class="desc">{e(desc)}</span>' if desc else ''
-                lk = f'<span class="lk">{e(liked)}</span>' if liked else ''
+                lk = f'<span class="lk">{e(liked)}</span>' if liked and SHOW_LIKED else ''
                 out.append(f'              <li id="item-{slug(n)}" class="{"has-thumb" if img else ""}">{th}<div class="row"><div class="top"><span class="name">{e(n)}{fa_html}</span><span class="dots" aria-hidden="true"></span><span class="price">${price}</span></div>{d}{lk}</div></li>')
             out.append('            </ul>\n          </div>')
         out.append('        </div>')
